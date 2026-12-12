@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arisan Keluarga Martum-Djalinar</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti untuk efek menang kocokan -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background-color: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+  <!-- TOP HEADER -->
+  <header class="bg-gradient-to-r from-emerald-800 via-teal-800 to-emerald-900 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="p-2.5 bg-emerald-700/60 border border-emerald-500/40 rounded-2xl shadow-inner backdrop-blur-md">
+          <i data-lucide="sparkles" class="w-6 h-6 text-amber-300"></i>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            Arisan Martum-Djalinar
+            <span class="text-xs font-semibold px-2 py-0.5 bg-amber-400 text-emerald-950 rounded-full uppercase tracking-wider">25 Peserta</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-emerald-200">Sistem Pencatatan Arisan, Kas & Tabungan Mandiri</p>
+        </div>
+      </div>
+
+      <!-- Action Nav / Switch Mode -->
+      <div class="flex items-center gap-2">
+        <!-- Status Koneksi Sheet -->
+        <div id="badge-sheet-status" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs bg-emerald-950/40 border border-emerald-600/40 text-emerald-200">
+          <span id="sheet-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+          <span id="sheet-status-text">Lokal (Offline)</span>
+        </div>
+
+        <div class="bg-emerald-950/60 p-1 rounded-xl flex border border-emerald-700/50">
+          <button id="btn-view-member" onclick="switchView('member')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-emerald-900 shadow-sm">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span>Peserta</span>
+          </button>
+          <button id="btn-view-admin" onclick="switchView('admin')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-emerald-200 hover:text-white">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Admin</span>
+          </button>
+        </div>
+
+        <button onclick="sinkronisasiDataSheet()" title="Refresh dari Google Sheets" class="p-2 bg-emerald-700/80 hover:bg-emerald-600 rounded-xl transition text-emerald-100 hover:text-white flex items-center gap-1 text-xs">
+          <i data-lucide="refresh-cw" id="icon-refresh-sheet" class="w-4 h-4 text-emerald-300"></i>
+        </button>
+
+        <button onclick="openModal('modal-sheets-sync')" title="Koneksi Google Sheets" class="p-2 bg-emerald-700/80 hover:bg-emerald-600 rounded-xl transition text-emerald-100 hover:text-white flex items-center gap-1 text-xs">
+          <i data-lucide="sheet" class="w-4 h-4 text-emerald-300"></i>
+          <span class="hidden md:inline">Google Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BANNER PERIODE & JADWAL TEMPAT -->
+  <section class="bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        
+        <!-- Info Periode -->
+        <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-100">
+          <div class="p-3 bg-emerald-600 text-white rounded-xl shadow-md">
+            <i data-lucide="calendar-days" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Periode Berjalan</span>
+            <h4 class="text-base font-bold text-slate-800" id="display-periode">November - Desember 2026</h4>
+            <p class="text-xs text-slate-600">Siklus 2 Bulanan • <strong class="text-emerald-700">2 Pemenang</strong> per periode</p>
+          </div>
+        </div>
+
+        <!-- Info Tempat & Tuan Rumah -->
+        <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80">
+          <div class="p-3 bg-amber-500 text-white rounded-xl shadow-md">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between items-start">
+              <span class="text-xs font-semibold uppercase tracking-wider text-amber-800">Tempat Pertemuan</span>
+              <button onclick="openEditLokasiModal()" class="text-[11px] text-amber-800 hover:underline admin-only font-medium">Ubah</button>
+            </div>
+            <h4 class="text-base font-bold text-slate-800" id="display-lokasi-nama">Kediaman Pak Wo Miswar</h4>
+            <p class="text-xs text-slate-600 truncate" id="display-lokasi-alamat">Jl. Cendrawasih No. 14, Jakarta Selatan</p>
+            <p class="text-[11px] text-amber-900 mt-0.5 font-medium" id="display-lokasi-waktu">🗓️ Ahad, 13 Desember 2026 • 10:00 WIB</p>
+          </div>
+        </div>
+
+        <!-- Info Uang Arisan & Kas -->
+        <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-teal-50/70 border border-teal-100">
+          <div class="p-3 bg-teal-600 text-white rounded-xl shadow-md">
+            <i data-lucide="wallet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Total Tarikan Dapat (Est.)</span>
+            <h4 class="text-base font-bold text-slate-800" id="display-total-dapat">Rp 2.500.000 / Nama</h4>
+            <p class="text-xs text-slate-600">Iuran Rp 100k + Kas Rp 20k + Tabungan Sukarela</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN WRAPPER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full space-y-6">
+
+    <!-- SUMMARY METRICS -->
+    <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Total Peserta</p>
+          <p class="text-2xl font-bold text-slate-800 mt-1" id="stat-total-peserta">25</p>
+          <p class="text-[11px] text-emerald-600 font-medium mt-0.5">100% Terdaftar</p>
+        </div>
+        <div class="w-12 h-12 bg-slate-100 rounded-2xl flex items-center justify-center text-slate-600">
+          <i data-lucide="users" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Sudah Dapat Arisan</p>
+          <p class="text-2xl font-bold text-emerald-600 mt-1" id="stat-sudah-dapat">3 <span class="text-sm font-normal text-slate-400">/ 25</span></p>
+          <p class="text-[11px] text-slate-500 mt-0.5" id="stat-sisa-dapat">22 Belum Dapat</p>
+        </div>
+        <div class="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-600">
+          <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Total Kas Terkumpul</p>
+          <p class="text-xl sm:text-2xl font-bold text-indigo-600 mt-1" id="stat-total-kas">Rp 1.500.000</p>
+          <p class="text-[11px] text-indigo-500 font-medium mt-0.5">Kas Keluarga Bersama</p>
+        </div>
+        <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600">
+          <i data-lucide="piggy-bank" class="w-6 h-6"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-500 font-medium">Total Titipan Tabungan</p>
+          <p class="text-xl sm:text-2xl font-bold text-amber-600 mt-1" id="stat-total-tabungan">Rp 2.850.000</p>
+          <p class="text-[11px] text-amber-600 font-medium mt-0.5">Disimpan Tiap Peserta</p>
+        </div>
+        <div class="w-12 h-12 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-600">
+          <i data-lucide="badge-dollar-sign" class="w-6 h-6"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ADMIN BAR CONTROL (Visible in Admin Mode) -->
+    <div id="admin-panel" class="hidden bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-700">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h3 class="text-base font-bold">Panel Admin & Bendahara</h3>
+          </div>
+          <p class="text-xs text-slate-300 mt-0.5">Kelola kocokan periode Nov-Des, status iuran arisan, tabungan, dan ekspor ke Google Sheet.</p>
+        </div>
+        
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openModalKocok()" class="px-4 py-2 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-slate-950 font-bold rounded-xl text-sm flex items-center gap-2 shadow-md transition transform active:scale-95">
+            <i data-lucide="dices" class="w-4 h-4"></i>
+            Kocok 2 Nama (Nov-Des)
+          </button>
+          <button onclick="openModalTambahSetoran()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            Input Setoran / Tabungan
+          </button>
+          <button onclick="exportToCSV()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-sm flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Unduh CSV Sheet
+          </button>
+          <button onclick="resetDataDefault()" class="px-3 py-2 bg-red-900/60 hover:bg-red-800 text-red-200 rounded-xl text-xs flex items-center gap-1 transition" title="Reset ke default awal">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TABEL UTAMA & SECTION PEMENANG -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+      <!-- KOLOM KIRI & TENGAH: DAFTAR 25 PESERTA (TABLE) -->
+      <div class="lg:col-span-2 space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          
+          <!-- Filter & Search Bar -->
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="relative flex-1 min-w-[200px]">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-3"></i>
+              <input type="text" id="input-search" oninput="renderTable()" placeholder="Cari nama peserta..." class="w-full pl-9 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition">
+            </div>
+            
+            <div class="flex items-center gap-2">
+              <select id="filter-status" onchange="renderTable()" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-700">
+                <option value="all">Semua Status</option>
+                <option value="dapat">Sudah Dapat (✅)</option>
+                <option value="belum">Belum Dapat</option>
+                <option value="lunas">Iuran Lunas Periode Ini</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 text-slate-500 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                  <th class="py-3 px-3.5 text-center w-12">No</th>
+                  <th class="py-3 px-4">Nama Anggota</th>
+                  <th class="py-3 px-3 text-center">Status Arisan</th>
+                  <th class="py-3 px-3 text-right">Iuran Periode Ini</th>
+                  <th class="py-3 px-3 text-right">Tabungan Disimpan</th>
+                  <th class="py-3 px-3 text-center admin-only">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="table-participants-body" class="divide-y divide-slate-100 text-sm">
+                <!-- Data populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Footer Info -->
+          <div class="p-3 bg-slate-50/60 border-t border-slate-100 flex flex-wrap justify-between items-center text-xs text-slate-500 px-4">
+            <span id="label-table-count">Menampilkan 25 peserta</span>
+            <div class="flex gap-4">
+              <span>✅ = Sudah dapat tarikan</span>
+              <span class="text-emerald-700 font-medium">💰 Tabungan dapat ditarik sewaktu-waktu / akhir periode</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- KOLOM KANAN: RIWAYAT SUDAH DAPAT & CATATAN TABUNGAN -->
+      <div class="space-y-6">
+
+        <!-- KARTU DAFTAR YANG SUDAH DAPAT ARISAN -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <span class="p-2 bg-emerald-100 text-emerald-800 rounded-xl">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm">Riwayat Pemenang Arisan</h3>
+                <p class="text-xs text-slate-500">Urutan nama yang sudah dapat</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full" id="badge-pemenang-count">3 Nama</span>
+          </div>
+
+          <div id="list-pemenang" class="mt-3 divide-y divide-slate-100 space-y-2">
+            <!-- Pemenang injected by JS -->
+          </div>
+        </div>
+
+        <!-- INFORMASI TABUNGAN KELUARGA (TRANSPARANSI TABUNGAN) -->
+        <div class="bg-gradient-to-br from-amber-50/70 via-white to-amber-50/40 rounded-2xl border border-amber-200/70 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center gap-2 pb-3 border-b border-amber-100">
+            <span class="p-2 bg-amber-500 text-white rounded-xl shadow-sm">
+              <i data-lucide="landmark" class="w-4 h-4"></i>
+            </span>
+            <div>
+              <h3 class="font-bold text-slate-800 text-sm">Ketentuan Tabungan Keluarga</h3>
+              <p class="text-xs text-amber-800">Disertakan bersamaan iuran arisan</p>
+            </div>
+          </div>
+
+          <div class="mt-3 text-xs text-slate-600 space-y-2.5 leading-relaxed">
+            <div class="p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs flex items-start gap-2.5">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div>
+                <strong class="text-slate-800">Tabungan Sukarela / Wajib:</strong>
+                <p>Setiap anggota dapat menitipkan tabungan bebas (contoh: Rp 50.000, Rp 100.000 atau lebih) saat transfer arisan bulanan.</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs flex items-start gap-2.5">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div>
+                <strong class="text-slate-800">Pencairan Fleksibel:</strong>
+                <p>Akumulasi tabungan dicatat transparan di Google Sheet dan dapat diambil saat Idul Fitri, keperluan mendesak, atau tutup putaran arisan.</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs flex items-start gap-2.5">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div>
+                <strong class="text-slate-800">Uang Kas (Rp 20.000):</strong>
+                <p>Digunakan untuk konsumsi tuan rumah, sumbangan duka cita, atau kegiatan sosial keluarga Martum-Djalinar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REKENING BENDAHARA TRANSFER -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4">
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Rekening Pembayaran & Konfirmasi</h4>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-bold text-slate-800">BCA - 8920129381</p>
+              <p class="text-xs text-slate-500">a.n. Bendahara Arisan Djalinar</p>
+            </div>
+            <button onclick="salinRekening('8920129381')" class="px-2.5 py-1 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-medium rounded-lg shadow-sm transition flex items-center gap-1">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              Salin
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-12 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-2">
+      <p>© 2026 Arisan Keluarga Besar Martum-Djalinar. Rukun, Berkah & Guyub.</p>
+      <div class="flex items-center gap-3">
+        <span class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Database Terintegrasi Sheet
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL KOCOK ARISAN (ADMIN) -->
+  <div id="modal-kocok" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden text-center p-6 space-y-4">
+      
+      <div class="w-16 h-16 bg-amber-100 text-amber-700 rounded-3xl mx-auto flex items-center justify-center shadow-inner">
+        <i data-lucide="dices" class="w-8 h-8"></i>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold text-slate-900">Pengundian Arisan Periode</h3>
+        <p class="text-xs text-emerald-700 font-semibold uppercase mt-0.5" id="kocok-periode-subtitle">November - Desember 2026 (2 Pemenang)</p>
+        <p class="text-xs text-slate-500 mt-1">Sistem mengundi acak hanya dari peserta yang <strong class="text-slate-700">BELUM</strong> pernah dapat.</p>
+      </div>
+
+      <!-- ANIMASI DISPLAY NAMA KOCOKAN -->
+      <div class="p-6 bg-slate-900 text-white rounded-2xl border border-slate-800 shadow-inner min-h-[140px] flex flex-col justify-center items-center">
+        <span class="text-[11px] text-amber-400 font-semibold tracking-wider uppercase mb-1" id="rolling-status">Siap Mengundi</span>
+        <div id="slot-winner-1" class="text-lg font-bold text-emerald-400 transition-all">- Menunggu Pengundian -</div>
+        <div id="slot-winner-2" class="text-lg font-bold text-teal-300 mt-2 transition-all">- Pemenang Ke-2 -</div>
+      </div>
+
+      <div class="flex gap-2 justify-center pt-2">
+        <button id="btn-spin-now" onclick="mulaiKocokan()" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold rounded-xl shadow-lg transition">
+          🎲 Putar Kocokan Sekarang!
+        </button>
+      </div>
+
+      <div class="pt-2 flex justify-between items-center text-xs text-slate-400 border-t border-slate-100">
+        <button onclick="closeModal('modal-kocok')" class="text-slate-500 hover:text-slate-700">Batal / Tutup</button>
+        <button id="btn-simpan-pemenang" onclick="simpanPemenangBaru()" class="hidden px-4 py-2 bg-emerald-600 text-white font-semibold rounded-lg hover:bg-emerald-700">
+          Simpan Hasil Undian ✅
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- MODAL EDIT SETORAN / TABUNGAN (ADMIN) -->
+  <div id="modal-setoran" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <i data-lucide="edit-3" class="w-5 h-5 text-emerald-700"></i>
+          <h3 class="font-bold text-slate-900 text-base">Input Iuran & Titipan Tabungan</h3>
+        </div>
+        <button onclick="closeModal('modal-setoran')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="form-setoran" onsubmit="handleSimpanSetoran(event)" class="space-y-4 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pilih Anggota Peserta</label>
+          <select id="form-select-peserta" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            <!-- options inserted by js -->
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Iuran Arisan (Rp)</label>
+            <input type="number" id="form-input-arisan" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="100000" required>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Uang Kas (Rp)</label>
+            <input type="number" id="form-input-kas" step="5000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="20000" required>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tambah Tabungan Sukarela (Rp)</label>
+          <input type="number" id="form-input-tabungan" step="10000" placeholder="Contoh: 100000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="50000">
+          <p class="text-[11px] text-slate-500 mt-1">Uang ini akan dijumlahkan langsung ke total tabungan peserta.</p>
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="form-input-status-bayar" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
+          <label for="form-input-status-bayar" class="text-xs font-semibold text-slate-700">Tandai Iuran Periode Ini LUNAS</label>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-setoran')" class="px-4 py-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600">Batal</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md">Simpan Data</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT LOKASI & TUAN RUMAH (ADMIN) -->
+  <div id="modal-lokasi" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Atur Lokasi & Jadwal Arisan</h3>
+        <button onclick="closeModal('modal-lokasi')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tuan Rumah / Lokasi</label>
+          <input type="text" id="edit-lokasi-nama" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" value="Kediaman Pak Wo Miswar">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+          <textarea id="edit-lokasi-alamat" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">Jl. Cendrawasih No. 14, Jakarta Selatan</textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Hari, Tanggal & Waktu</label>
+          <input type="text" id="edit-lokasi-waktu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" value="Ahad, 13 Desember 2026 • 10:00 WIB">
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeModal('modal-lokasi')" class="px-4 py-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 text-xs">Batal</button>
+        <button onclick="simpanLokasiBaru()" class="px-5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700">Perbarui Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INTEGRASI GOOGLE SHEETS & PETUNJUK -->
+  <div id="modal-sheets-sync" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="p-2 bg-emerald-100 text-emerald-800 rounded-xl">
+            <i data-lucide="sheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Integrasi Google Sheet sebagai Database</h3>
+            <p class="text-xs text-slate-500">Panduan Arsitektur & Sinkronisasi Cloud Spreadsheet</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-sheets-sync')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="text-xs sm:text-sm text-slate-700 space-y-3.5 leading-relaxed">
+        <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
+          <p class="font-semibold text-emerald-900">Struktur Kolom Rekomendasi di Google Sheet:</p>
+          <p class="text-xs text-emerald-800 mt-1 font-mono">A: ID | B: Nama_Peserta | C: Status_Dapat | D: Periode_Dapat | E: Iuran_Periode | F: Kas | G: Total_Tabungan | H: Terakhir_Bayar</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold text-slate-800">Cara Menghubungkan ke Google Sheet:</h4>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-600">
+            <li>Buka <strong>Google Sheets</strong> baru dan namakan <code>Arisan Martum-Djalinar Database</code>.</li>
+            <li>Klik menu <strong>Extensions (Ekstensi) > Apps Script</strong>.</li>
+            <li>Tempelkan kode <code>Code.gs</code> yang sudah disediakan, lalu klik <strong>Simpan</strong>.</li>
+            <li>Jalankan fungsi <code>setupInitialSheet</code> sekali di Apps Script untuk membuat tabel otomatis.</li>
+            <li>Klik <strong>Deploy > New Deployment</strong>, pilih tipe <em>Web App</em>:
+              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-[11px] text-slate-500">
+                <li>Execute as: <strong>Me (email Anda)</strong></li>
+                <li>Who has access: <strong>Anyone (Siapa saja)</strong></li>
+              </ul>
+            </li>
+            <li>Salin Web App URL (akhiran <code>/exec</code>) dan tempel ke kolom di bawah:</li>
+          </ol>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-800 text-xs mb-1">URL Google Apps Script Web App (Aktif)</label>
+          <div class="flex gap-2">
+            <input type="text" id="input-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            <button onclick="simpanConfigSheets()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">Hubungkan</button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Tip Vercel: Setelah Anda pasang URL ini di file kode sebelum push ke GitHub, semua anggota keluarga yang membuka web langsung otomatis terhubung ke Sheet tanpa perlu input URL manual.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+          <button onclick="exportToCSV()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download Format Sheet (.CSV)
+          </button>
+          <button onclick="closeModal('modal-sheets-sync')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-medium hover:bg-slate-200">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-2.5 text-xs sm:text-sm transform transition-all duration-300 translate-y-20 opacity-0 pointer-events-none">
+    <i data-lucide="info" id="toast-icon" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toast-message">Pesan notifikasi</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // DATA DEFAULT 25 PESERTA (Sesuai List yang Diberikan Pengguna)
+    // ✅ = Sudah dapat: Wo Asih (1), Ka Tiara (19), Anis (25)
+    const DEFAULT_PESERTA = [
+      { id: 1, nama: "Wo Asih", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 250000 },
+      { id: 2, nama: "Ka Reza", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 150000 },
+      { id: 3, nama: "Wo Asih (mitra)", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 4, nama: "Ka Syifa", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 200000 },
+      { id: 5, nama: "Wo Ami", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 6, nama: "Pak Wo Miswar", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 300000 },
+      { id: 7, nama: "Da Ikal", dapat: false, periodeDapat: null, iuranLunas: false, iuran: 0, kas: 0, tabungan: 50000 },
+      { id: 8, nama: "Da Iqbal", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 9, nama: "Da Kemal", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 80000 },
+      { id: 10, nama: "Tante Sesmi", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 120000 },
+      { id: 11, nama: "Om alim", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 12, nama: "Farid", dapat: false, periodeDapat: null, iuranLunas: false, iuran: 0, kas: 0, tabungan: 50000 },
+      { id: 13, nama: "Ka Dimas", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 14, nama: "Tante Cica", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 150000 },
+      { id: 15, lang: "id", nama: "Ka Hanin", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 70000 },
+      { id: 16, nama: "Halimah", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 60000 },
+      { id: 17, nama: "Ka Afis", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 18, nama: "Tante Tati", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 19, nama: "Ka Tiara", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 200000 },
+      { id: 20, nama: "Ka Puti", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 21, nama: "Tante Ika", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 22, nama: "Bang Kelvin", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 150000 },
+      { id: 23, nama: "Ayah Rauf", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 24, nama: "Bunda Eva", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
+      { id: 25, nama: "Anis", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 120000 }
+    ];
+
+    // TIPS HOSTING VERCEL:
+    // Tempelkan URL Web App Apps Script Anda di dalam tanda kutip di bawah ini (DEFAULT_APPS_SCRIPT_URL)
+    // agar saat di-host di Vercel, semua keluarga yang buka web langsung terhubung otomatis ke Google Sheet.
+    const DEFAULT_APPS_SCRIPT_URL = ""; 
+
+    // IN-MEMORY STATE
+    let participants = JSON.parse(JSON.stringify(DEFAULT_PESERTA));
+    let currentRole = 'member'; // 'member' or 'admin'
+    let hasilUndianSementara = [];
+    let googleSheetUrl = DEFAULT_APPS_SCRIPT_URL;
+
+    // Info Jadwal & Lokasi State
+    let infoLokasi = {
+      nama: "Kediaman Pak Wo Miswar",
+      alamat: "Jl. Cendrawasih No. 14, Jakarta Selatan",
+      waktu: "Ahad, 13 Desember 2026 • 10:00 WIB",
+      periode: "November - Desember 2026"
+    };
+
+    // Format Rupiah Helper
+    function formatRupiah(number) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    }
+
+    // Inisialisasi
+    window.onload = function() {
+      lucide.createIcons();
+      populatePesertaSelect();
+      
+      const inputEl = document.getElementById('input-sheets-url');
+      if (googleSheetUrl) {
+        inputEl.value = googleSheetUrl;
+        sinkronisasiDataSheet();
+      } else {
+        renderAll();
+      }
+      applyRoleViews();
+    };
+
+    function updateSheetStatusIndicator(status, text) {
+      const dot = document.getElementById('sheet-status-dot');
+      const label = document.getElementById('sheet-status-text');
+      if (status === 'connected') {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        label.innerText = text || "Terkoneksi Sheet";
+      } else if (status === 'loading') {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-spin";
+        label.innerText = text || "Menghubungkan...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        label.innerText = text || "Lokal (Offline)";
+      }
+    }
+
+    // FETCH DARI GOOGLE APPS SCRIPT (SINKRONISASI DATA)
+    async function sinkronisasiDataSheet() {
+      if (!googleSheetUrl) {
+        showToast("Masukkan URL Google Apps Script di menu 'Google Sheet' terlebih dahulu.");
+        return;
+      }
+
+      const refreshIcon = document.getElementById('icon-refresh-sheet');
+      refreshIcon.classList.add('animate-spin');
+      updateSheetStatusIndicator('loading', 'Sinkronisasi...');
+
+      try {
+        const response = await fetch(googleSheetUrl);
+        const data = await response.json();
+
+        if (data.status === "success") {
+          if (data.participants && data.participants.length > 0) {
+            participants = data.participants;
+          }
+          if (data.infoLokasi) {
+            infoLokasi = Object.assign(infoLokasi, data.infoLokasi);
+          }
+          renderAll();
+          updateSheetStatusIndicator('connected', 'Google Sheet Aktif');
+          showToast("Data berhasil disinkronkan langsung dari Google Sheet!");
+        } else {
+          showToast("Gagal mengambil data: " + (data.message || "Error"));
+          updateSheetStatusIndicator('disconnected', 'Gagal Koneksi');
+        }
+      } catch (err) {
+        console.error("Sinkronisasi gagal:", err);
+        showToast("Koneksi Google Apps Script bermasalah. Pastikan Web App disetel 'Anyone'.");
+        updateSheetStatusIndicator('disconnected', 'Offline');
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    // KIRIM PERUBAHAN KE GOOGLE APPS SCRIPT
+    async function kirimKeAppsScript(action, payload) {
+      if (!googleSheetUrl) return false;
+      try {
+        await fetch(googleSheetUrl, {
+          method: 'POST',
+          mode: 'no-cors', // standard untuk Google Apps Script Web App
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: action, ...payload })
+        });
+        return true;
+      } catch (err) {
+        console.warn("Gagal mengirim ke Sheet:", err);
+        return false;
+      }
+    }
+
+    function renderAll() {
+      renderTable();
+      renderPemenangList();
+      renderStatistics();
+      renderLokasi();
+      lucide.createIcons();
+    }
+
+    // RENDER TABEL PESERTA
+    function renderTable() {
+      const tbody = document.getElementById('table-participants-body');
+      const searchVal = document.getElementById('input-search').value.toLowerCase();
+      const filterStatus = document.getElementById('filter-status').value;
+
+      tbody.innerHTML = '';
+
+      let filtered = participants.filter(item => {
+        const matchSearch = item.nama.toLowerCase().includes(searchVal);
+        let matchStatus = true;
+        if (filterStatus === 'dapat') matchStatus = item.dapat === true;
+        if (filterStatus === 'belum') matchStatus = item.dapat === false;
+        if (filterStatus === 'lunas') matchStatus = item.iuranLunas === true;
+        return matchSearch && matchStatus;
+      });
+
+      document.getElementById('label-table-count').innerText = `Menampilkan ${filtered.length} dari ${participants.length} peserta`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-8 text-slate-400">
+              <i data-lucide="user-x" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+              Tidak ada peserta yang cocok dengan filter atau kata kunci.
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      filtered.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition-colors border-b border-slate-100";
+
+        // Badge Status Dapat
+        const statusBadge = p.dapat 
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+               <i data-lucide="check" class="w-3 h-3 text-emerald-700"></i> Sudah Dapat (${p.periodeDapat || 'Agust-Okt'})
+             </span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+               Belum Dapat
+             </span>`;
+
+        // Badge Status Iuran Periode
+        const iuranInfo = p.iuranLunas 
+          ? `<div class="text-right">
+              <span class="text-emerald-700 font-semibold text-xs">Lunas (${formatRupiah(p.iuran + p.kas)})</span>
+              <p class="text-[10px] text-slate-400">Arisan + Kas</p>
+            </div>`
+          : `<div class="text-right">
+              <span class="text-rose-600 font-semibold text-xs">Belum Bayar</span>
+              <p class="text-[10px] text-slate-400">Rp 0</p>
+            </div>`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-3.5 text-center font-semibold text-slate-400 text-xs">${p.id}</td>
+          <td class="py-3.5 px-4 font-semibold text-slate-800 flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">
+              ${p.nama.charAt(0)}
+            </div>
+            <span>${p.nama}</span>
+            ${p.dapat ? '<span title="Sudah dapat arisan" class="text-emerald-600 font-bold">✅</span>' : ''}
+          </td>
+          <td class="py-3.5 px-3 text-center">${statusBadge}</td>
+          <td class="py-3.5 px-3">${iuranInfo}</td>
+          <td class="py-3.5 px-3 text-right">
+            <span class="font-bold text-amber-700 text-xs sm:text-sm">${formatRupiah(p.tabungan)}</span>
+            <p class="text-[10px] text-slate-400">Saldo Tabungan</p>
+          </td>
+          <td class="py-3.5 px-3 text-center admin-only">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="editPesertaDirect(${p.id})" class="p-1.5 hover:bg-emerald-50 text-emerald-700 rounded-lg transition" title="Input Kas / Tabungan">
+                <i data-lucide="edit" class="w-4 h-4"></i>
+              </button>
+              <button onclick="toggleStatusDapat(${p.id})" class="p-1.5 hover:bg-slate-100 text-slate-600 rounded-lg transition" title="Ganti status dapat">
+                <i data-lucide="${p.dapat ? 'undo-2' : 'award'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      applyRoleViews();
+      lucide.createIcons();
+    }
+
+    // RENDER LIST PEMENANG
+    function renderPemenangList() {
+      const container = document.getElementById('list-pemenang');
+      const sudahDapatList = participants.filter(p => p.dapat);
+
+      document.getElementById('badge-pemenang-count').innerText = `${sudahDapatList.length} Orang`;
+      container.innerHTML = '';
+
+      if (sudahDapatList.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Belum ada pemenang yang diundi.</p>';
+        return;
+      }
+
+      sudahDapatList.forEach((p, idx) => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between py-2 text-xs";
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px]">
+              ${idx + 1}
+            </div>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">${p.nama}</p>
+              <p class="text-[10px] text-slate-500">${p.periodeDapat || 'Agustus - Oktober'}</p>
+            </div>
+          </div>
+          <span class="text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
+            Dapat Rp 2.500.000
+          </span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // STATISTIK METRICS
+    function renderStatistics() {
+      const totalPeserta = participants.length;
+      const sudahDapat = participants.filter(p => p.dapat).length;
+      const sisaBelum = totalPeserta - sudahDapat;
+
+      const totalKas = participants.reduce((acc, curr) => acc + (curr.iuranLunas ? curr.kas : 0), 0) + 1000000; // saldo kas sebelumnya
+      const totalTabungan = participants.reduce((acc, curr) => acc + curr.tabungan, 0);
+
+      document.getElementById('stat-total-peserta').innerText = totalPeserta;
+      document.getElementById('stat-sudah-dapat').innerHTML = `${sudahDapat} <span class="text-sm font-normal text-slate-400">/ ${totalPeserta}</span>`;
+      document.getElementById('stat-sisa-dapat').innerText = `${sisaBelum} Belum Dapat`;
+      document.getElementById('stat-total-kas').innerText = formatRupiah(totalKas);
+      document.getElementById('stat-total-tabungan').innerText = formatRupiah(totalTabungan);
+    }
+
+    // RENDER LOKASI
+    function renderLokasi() {
+      document.getElementById('display-periode').innerText = infoLokasi.periode;
+      document.getElementById('display-lokasi-nama').innerText = infoLokasi.nama;
+      document.getElementById('display-lokasi-alamat').innerText = infoLokasi.alamat;
+      document.getElementById('display-lokasi-waktu').innerText = `🗓️ ${infoLokasi.waktu}`;
+    }
+
+    // SWITCH VIEW ROLE (ADMIN VS PESERTA)
+    function switchView(role) {
+      currentRole = role;
+      const btnMember = document.getElementById('btn-view-member');
+      const btnAdmin = document.getElementById('btn-view-admin');
+      const adminPanel = document.getElementById('admin-panel');
+
+      if (role === 'admin') {
+        btnAdmin.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-emerald-900 shadow-sm";
+        btnMember.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-emerald-200 hover:text-white";
+        adminPanel.classList.remove('hidden');
+        showToast("Mode Admin aktif: Anda dapat mengocok dan mencatat setoran.");
+      } else {
+        btnMember.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-white text-emerald-900 shadow-sm";
+        btnAdmin.className = "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-emerald-200 hover:text-white";
+        adminPanel.classList.add('hidden');
+      }
+
+      applyRoleViews();
+    }
+
+    function applyRoleViews() {
+      const adminElements = document.querySelectorAll('.admin-only');
+      adminElements.forEach(el => {
+        if (currentRole === 'admin') {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+    }
+
+    // MODAL CONTROL
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // POPULATE DROPDOWN PESERTA DI FORM SETORAN
+    function populatePesertaSelect() {
+      const select = document.getElementById('form-select-peserta');
+      select.innerHTML = '';
+      participants.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.innerText = `${p.id}. ${p.nama} ${p.dapat ? '✅' : ''}`;
+        select.appendChild(opt);
+      });
+    }
+
+    function openModalTambahSetoran() {
+      populatePesertaSelect();
+      openModal('modal-setoran');
+    }
+
+    function editPesertaDirect(id) {
+      populatePesertaSelect();
+      document.getElementById('form-select-peserta').value = id;
+      const peserta = participants.find(p => p.id === id);
+      if (peserta) {
+        document.getElementById('form-input-tabungan').value = 50000;
+        document.getElementById('form-input-status-bayar').checked = peserta.iuranLunas;
+      }
+      openModal('modal-setoran');
+    }
+
+    // HANDLE SIMPAN SETORAN & TABUNGAN
+    function handleSimpanSetoran(e) {
+      e.preventDefault();
+      const id = parseInt(document.getElementById('form-select-peserta').value);
+      const tabunganTambah = parseInt(document.getElementById('form-input-tabungan').value) || 0;
+      const statusLunas = document.getElementById('form-input-status-bayar').checked;
+
+      const peserta = participants.find(p => p.id === id);
+      if (peserta) {
+        peserta.iuranLunas = statusLunas;
+        peserta.tabungan += tabunganTambah;
+        showToast(`Berhasil update ${peserta.nama}! Tabungan bertambah ${formatRupiah(tabunganTambah)}.`);
+        
+        // Kirim ke Google Apps Script di background
+        kirimKeAppsScript("updateSetoran", {
+          id: id,
+          iuranLunas: statusLunas,
+          tambahTabungan: tabunganTambah
+        });
+      }
+
+      closeModal('modal-setoran');
+      renderAll();
+    }
+
+    // TOGGLE STATUS DAPAT ARISAN (MANUAL OVERRIDE)
+    function toggleStatusDapat(id) {
+      const p = participants.find(item => item.id === id);
+      if (p) {
+        p.dapat = !p.dapat;
+        p.periodeDapat = p.dapat ? infoLokasi.periode : null;
+        showToast(`${p.nama} status arisan diubah menjadi: ${p.dapat ? 'SUDAH DAPAT ✅' : 'BELUM DAPAT'}`);
+        
+        // Kirim ke Apps Script
+        kirimKeAppsScript("toggleDapat", {
+          id: p.id,
+          dapat: p.dapat,
+          periodeDapat: p.periodeDapat
+        });
+        
+        renderAll();
+      }
+    }
+
+    // KOCOK ARISAN INTERAKTIF 2 NAMA (PERIODE NOV-DES)
+    function openModalKocok() {
+      const belumDapat = participants.filter(p => !p.dapat);
+      if (belumDapat.length < 2) {
+        showToast("Peserta yang belum dapat tersisa kurang dari 2 orang!");
+        return;
+      }
+      document.getElementById('slot-winner-1').innerText = "- Siap Diundi -";
+      document.getElementById('slot-winner-2').innerText = "- Siap Diundi -";
+      document.getElementById('rolling-status').innerText = `Tersedia ${belumDapat.length} Calon Pemenang`;
+      document.getElementById('btn-spin-now').classList.remove('hidden');
+      document.getElementById('btn-simpan-pemenang').classList.add('hidden');
+      openModal('modal-kocok');
+    }
+
+    function mulaiKocokan() {
+      const kandidat = participants.filter(p => !p.dapat);
+      if (kandidat.length < 2) return;
+
+      const btnSpin = document.getElementById('btn-spin-now');
+      btnSpin.disabled = true;
+      btnSpin.innerText = "Mengacak nama...";
+
+      let counter = 0;
+      const interval = setInterval(() => {
+        const rand1 = kandidat[Math.floor(Math.random() * kandidat.length)];
+        let rand2 = kandidat[Math.floor(Math.random() * kandidat.length)];
+        while(rand2.id === rand1.id && kandidat.length > 1) {
+          rand2 = kandidat[Math.floor(Math.random() * kandidat.length)];
+        }
+
+        document.getElementById('slot-winner-1').innerText = `1. ${rand1.nama}`;
+        document.getElementById('slot-winner-2').innerText = `2. ${rand2.nama}`;
+        counter++;
+
+        if (counter > 25) {
+          clearInterval(interval);
+          const shuffled = [...kandidat].sort(() => 0.5 - Math.random());
+          const win1 = shuffled[0];
+          const win2 = shuffled[1];
+
+          document.getElementById('slot-winner-1').innerHTML = `🎉 1. ${win1.nama} 🎉`;
+          document.getElementById('slot-winner-2').innerHTML = `🎉 2. ${win2.nama} 🎉`;
+          document.getElementById('rolling-status').innerText = "SELAMAT KEPADA PEMENANG!";
+
+          hasilUndianSementara = [win1.id, win2.id];
+
+          btnSpin.classList.add('hidden');
+          btnSpin.disabled = false;
+          btnSpin.innerText = "🎲 Putar Kocokan Sekarang!";
+          document.getElementById('btn-simpan-pemenang').classList.remove('hidden');
+
+          confetti({
+            particleCount: 100,
+            spread: 70,
+            origin: { y: 0.6 }
+          });
+        }
+      }, 80);
+    }
+
+    function simpanPemenangBaru() {
+      if (hasilUndianSementara.length === 2) {
+        hasilUndianSementara.forEach(id => {
+          const p = participants.find(item => item.id === id);
+          if (p) {
+            p.dapat = true;
+            p.periodeDapat = "November - Desember 2026";
+          }
+        });
+
+        // Kirim hasil pemenang ke Google Apps Script
+        kirimKeAppsScript("simpanPemenang", {
+          winnerIds: hasilUndianSementara,
+          periode: "November - Desember 2026"
+        });
+
+        showToast("Hasil arisan November-Desember resmi disimpan ke Sheet!");
+        closeModal('modal-kocok');
+        renderAll();
+      }
+    }
+
+    // EDIT LOKASI & TUAN RUMAH
+    function openEditLokasiModal() {
+      document.getElementById('edit-lokasi-nama').value = infoLokasi.nama;
+      document.getElementById('edit-lokasi-alamat').value = infoLokasi.alamat;
+      document.getElementById('edit-lokasi-waktu').value = infoLokasi.waktu;
+      openModal('modal-lokasi');
+    }
+
+    function simpanLokasiBaru() {
+      infoLokasi.nama = document.getElementById('edit-lokasi-nama').value;
+      infoLokasi.alamat = document.getElementById('edit-lokasi-alamat').value;
+      infoLokasi.waktu = document.getElementById('edit-lokasi-waktu').value;
+      renderLokasi();
+      closeModal('modal-lokasi');
+
+      // Kirim jadwal lokasi baru ke Apps Script
+      kirimKeAppsScript("updateLokasi", { infoLokasi: infoLokasi });
+
+      showToast("Informasi jadwal & tempat berhasil diperbarui!");
+    }
+
+    // EKSPOR FORMAT CSV (GOOGLE SHEET READY)
+    function exportToCSV() {
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += "No,Nama Peserta,Status Dapat,Periode Dapat,Iuran Arisan,Uang Kas,Total Tabungan,Status Iuran Periode\r\n";
+
+      participants.forEach(p => {
+        const row = [
+          p.id,
+          `"${p.nama}"`,
+          p.dapat ? "SUDAH DAPAT" : "BELUM",
+          `"${p.periodeDapat || '-'}"`,
+          p.iuran,
+          p.kas,
+          p.tabungan,
+          p.iuranLunas ? "LUNAS" : "BELUM LUNAS"
+        ];
+        csvContent += row.join(",") + "\r\n";
+      });
+
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Arisan_Martum_Djalinar_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast("File CSV untuk Google Sheet berhasil diunduh!");
+    }
+
+    // CONFIG GOOGLE APPS SCRIPT URL
+    function simpanConfigSheets() {
+      const url = document.getElementById('input-sheets-url').value.trim();
+      if (url) {
+        googleSheetUrl = url;
+        sinkronisasiDataSheet();
+        closeModal('modal-sheets-sync');
+      } else {
+        showToast("Silakan masukkan URL Apps Script valid.");
+      }
+    }
+
+    // RESET TO INITIAL SEED
+    function resetDataDefault() {
+      participants = JSON.parse(JSON.stringify(DEFAULT_PESERTA));
+      kirimKeAppsScript("resetDefault", {});
+      showToast("Data dikembalikan ke setelan awal (3 orang sudah dapat).");
+      renderAll();
+    }
+
+    // SALIN REKENING
+    function salinRekening(text) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempInput);
+      showToast("Nomor rekening BCA berhasil disalin!");
+    }
+
+    // TOAST HELPER
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.innerText = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
