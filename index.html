@@ -155,9 +155,9 @@
 
       <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between">
         <div>
-          <p class="text-xs text-slate-500 font-medium">Total Kas Terkumpul</p>
-          <p class="text-xl sm:text-2xl font-bold text-indigo-600 mt-1" id="stat-total-kas">Rp 1.500.000</p>
-          <p class="text-[11px] text-indigo-500 font-medium mt-0.5">Kas Keluarga Bersama</p>
+          <p class="text-xs text-slate-500 font-medium">Total Kas Keluarga</p>
+          <p class="text-xl sm:text-2xl font-bold text-indigo-600 mt-1" id="stat-total-kas">Rp 0</p>
+          <p class="text-[11px] text-indigo-600 font-medium mt-0.5" id="stat-kas-rincian">Sebelumnya + Berjalan</p>
         </div>
         <div class="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600">
           <i data-lucide="piggy-bank" class="w-6 h-6"></i>
@@ -195,6 +195,10 @@
           <button onclick="openModalTambahSetoran()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 transition">
             <i data-lucide="plus-circle" class="w-4 h-4"></i>
             Input Setoran / Tabungan
+          </button>
+          <button onclick="openModalKelolaKas()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+            Kelola Kas (CRUD)
           </button>
           <button onclick="exportToCSV()" class="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-sm flex items-center gap-1.5 transition">
             <i data-lucide="download" class="w-4 h-4"></i>
@@ -264,6 +268,51 @@
 
       <!-- KOLOM KANAN: RIWAYAT SUDAH DAPAT & CATATAN TABUNGAN -->
       <div class="space-y-6">
+
+        <!-- KARTU RINCIAN KAS KELUARGA (TRANSPARAN UNTUK ANGGOTA & CRUD ADMIN) -->
+        <div class="bg-white rounded-2xl border border-indigo-200/80 shadow-sm p-4 sm:p-5">
+          <div class="flex items-center justify-between pb-3 border-b border-indigo-100">
+            <div class="flex items-center gap-2">
+              <span class="p-2 bg-indigo-100 text-indigo-800 rounded-xl">
+                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+              </span>
+              <div>
+                <h3 class="font-bold text-slate-800 text-sm">Rincian Kas Keluarga</h3>
+                <p class="text-xs text-slate-500">Kas Sebelumnya + Kas Berjalan</p>
+              </div>
+            </div>
+            <button onclick="openModalKelolaKas()" class="admin-only hidden px-2.5 py-1 text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition">
+              + Kelola
+            </button>
+          </div>
+
+          <div class="mt-3 space-y-2 text-xs">
+            <div class="flex justify-between items-center py-1.5 px-2.5 bg-slate-50 rounded-xl">
+              <span class="text-slate-600">Kas Periode Sebelumnya</span>
+              <span class="font-bold text-slate-800" id="kas-display-sebelumnya">Rp 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 px-2.5 bg-emerald-50/70 rounded-xl">
+              <span class="text-emerald-800">Kas Berjalan (Iuran Peserta)</span>
+              <span class="font-bold text-emerald-700" id="kas-display-berjalan-iuran">+ Rp 0</span>
+            </div>
+            <div class="flex justify-between items-center py-1.5 px-2.5 bg-indigo-50/60 rounded-xl">
+              <span class="text-indigo-800">Pemasukan / Pengeluaran Kas Lain</span>
+              <span class="font-bold text-indigo-700" id="kas-display-transaksi-lain">Rp 0</span>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t border-slate-100 px-1">
+              <span class="font-bold text-slate-800">Total Saldo Kas Akhir</span>
+              <span class="font-extrabold text-sm text-indigo-700" id="kas-display-total-akhir">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Daftar Riwayat Mutasi Kas -->
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Mutasi Kas Periode Ini</p>
+            <div id="list-mutasi-kas" class="space-y-1.5 max-h-40 overflow-y-auto custom-scrollbar text-xs">
+              <!-- Diisi via JS -->
+            </div>
+          </div>
+        </div>
 
         <!-- KARTU DAFTAR YANG SUDAH DAPAT ARISAN -->
         <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
@@ -439,8 +488,8 @@
 
         <div>
           <label class="block font-semibold text-slate-700 mb-1">Tabungan Sukarela (Rp)</label>
-          <input type="number" id="form-input-tabungan" step="10000" placeholder="Contoh: 20000 atau 0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="20000">
-          <p class="text-[11px] text-slate-500 mt-1">Sukarela (misal Rp 20.000). Isi <strong>0</strong> jika tidak menitipkan tabungan periode ini.</p>
+          <input type="number" id="form-input-tabungan" step="10000" placeholder="Contoh: 20000 atau 0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="0">
+          <p class="text-[11px] text-slate-500 mt-1">Sukarela. Isi <strong>0</strong> jika tidak menitipkan tabungan periode ini.</p>
         </div>
 
         <div class="flex items-center gap-2 pt-1">
@@ -458,93 +507,93 @@
 
   <!-- MODAL EDIT LOKASI & TUAN RUMAH (ADMIN) -->
   <div id="modal-lokasi" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4">
-      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
-        <h3 class="font-bold text-slate-900 text-base">Atur Lokasi & Jadwal Arisan</h3>
-        <button onclick="closeModal('modal-lokasi')" class="text-slate-400 hover:text-slate-600">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3 text-xs sm:text-sm">
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Tuan Rumah / Lokasi</label>
-          <input type="text" id="edit-lokasi-nama" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" value="Kediaman Pak Wo Miswar">
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
-          <textarea id="edit-lokasi-alamat" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">Jl. Cendrawasih No. 14, Jakarta Selatan</textarea>
-        </div>
-        <div>
-          <label class="block font-semibold text-slate-700 mb-1">Hari, Tanggal & Waktu</label>
-          <input type="text" id="edit-lokasi-waktu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" value="Ahad, 13 Desember 2026 • 10:00 WIB">
-        </div>
-      </div>
-
-      <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
-        <button onclick="closeModal('modal-lokasi')" class="px-4 py-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 text-xs">Batal</button>
-        <button onclick="simpanLokasiBaru()" class="px-5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700">Perbarui Jadwal</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL INTEGRASI GOOGLE SHEETS & PETUNJUK -->
-  <div id="modal-sheets-sync" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+  <!-- MODAL KELOLA KAS KELUARGA (CRUD ADMIN) -->
+  <div id="modal-kelola-kas" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
       <div class="flex justify-between items-center pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2">
-          <div class="p-2 bg-emerald-100 text-emerald-800 rounded-xl">
-            <i data-lucide="sheet" class="w-5 h-5"></i>
+          <div class="p-2 bg-indigo-100 text-indigo-700 rounded-xl">
+            <i data-lucide="piggy-bank" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="font-bold text-slate-900 text-base">Integrasi Google Sheet sebagai Database</h3>
-            <p class="text-xs text-slate-500">Panduan Arsitektur & Sinkronisasi Cloud Spreadsheet</p>
+            <h3 class="font-bold text-slate-900 text-base">Kelola Kas Keluarga (Periode Sebelumnya & Berjalan)</h3>
+            <p class="text-xs text-slate-500">Atur saldo kas lalu serta tambah/ubah/hapus transaksi kas berjalan</p>
           </div>
         </div>
-        <button onclick="closeModal('modal-sheets-sync')" class="text-slate-400 hover:text-slate-600">
+        <button onclick="closeModal('modal-kelola-kas')" class="text-slate-400 hover:text-slate-600">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
 
-      <div class="text-xs sm:text-sm text-slate-700 space-y-3.5 leading-relaxed">
-        <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
-          <p class="font-semibold text-emerald-900">Struktur Kolom Rekomendasi di Google Sheet:</p>
-          <p class="text-xs text-emerald-800 mt-1 font-mono">A: ID | B: Nama_Peserta | C: Status_Dapat | D: Periode_Dapat | E: Iuran_Periode | F: Kas | G: Total_Tabungan | H: Terakhir_Bayar</p>
+      <!-- 1. Update Kas Periode Sebelumnya -->
+      <div class="p-3.5 bg-indigo-50/70 rounded-2xl border border-indigo-100 space-y-2">
+        <label class="block text-xs font-bold text-indigo-950">Saldo Kas Periode Sebelumnya (Agustus - Oktober)</label>
+        <div class="flex gap-2">
+          <input type="number" id="input-kas-sebelumnya" step="5000" class="flex-1 bg-white border border-indigo-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Contoh: 420000">
+          <button type="button" onclick="simpanKasSebelumnya()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-xs transition">
+            Simpan Saldo Lalu
+          </button>
         </div>
+      </div>
 
-        <div class="space-y-2">
-          <h4 class="font-bold text-slate-800">Cara Menghubungkan ke Google Sheet:</h4>
-          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-600">
-            <li>Buka <strong>Google Sheets</strong> baru dan namakan <code>Arisan Martum-Djalinar Database</code>.</li>
-            <li>Klik menu <strong>Extensions (Ekstensi) > Apps Script</strong>.</li>
-            <li>Tempelkan kode <code>Code.gs</code> yang sudah disediakan, lalu klik <strong>Simpan</strong>.</li>
-            <li>Jalankan fungsi <code>setupInitialSheet</code> sekali di Apps Script untuk membuat tabel otomatis.</li>
-            <li>Klik <strong>Deploy > New Deployment</strong>, pilih tipe <em>Web App</em>:
-              <ul class="list-disc pl-4 mt-1 space-y-0.5 text-[11px] text-slate-500">
-                <li>Execute as: <strong>Me (email Anda)</strong></li>
-                <li>Who has access: <strong>Anyone (Siapa saja)</strong></li>
-              </ul>
-            </li>
-            <li>Salin Web App URL (akhiran <code>/exec</code>) dan tempel ke kolom di bawah:</li>
-          </ol>
+      <!-- 2. Form Tambah / Edit Transaksi Kas Berjalan -->
+      <form id="form-transaksi-kas" onsubmit="handleSimpanTransaksiKas(event)" class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80 space-y-3 text-xs">
+        <div class="flex justify-between items-center">
+          <h4 class="font-bold text-slate-800" id="form-kas-title">Tambah Transaksi Kas Berjalan</h4>
+          <button type="button" id="btn-batal-edit-kas" onclick="resetFormKas()" class="hidden text-[11px] text-rose-600 hover:underline font-medium">Batal Edit</button>
+        </div>
+        <input type="hidden" id="edit-kas-id" value="">
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jenis Mutasi</label>
+            <select id="input-kas-tipe" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="masuk">Pemasukan (+)</option>
+              <option value="keluar">Pengeluaran (-)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Nominal (Rp)</label>
+            <input type="number" id="input-kas-nominal" step="1000" min="1000" required placeholder="Contoh: 50000" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Tanggal</label>
+            <input type="date" id="input-kas-tanggal" required class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-800 text-xs mb-1">URL Google Apps Script Web App (Aktif)</label>
+          <label class="block font-semibold text-slate-700 mb-1">Keterangan Transaksi</label>
           <div class="flex gap-2">
-            <input type="text" id="input-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
-            <button onclick="simpanConfigSheets()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">Hubungkan</button>
+            <input type="text" id="input-kas-keterangan" required placeholder="Contoh: Konsumsi tuan rumah / Sumbangan keluarga" class="flex-1 bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button type="submit" id="btn-simpan-transaksi-kas" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl transition">
+              Simpan
+            </button>
           </div>
-          <p class="text-[11px] text-slate-400 mt-1">Tip Vercel: Setelah Anda pasang URL ini di file kode sebelum push ke GitHub, semua anggota keluarga yang membuka web langsung otomatis terhubung ke Sheet tanpa perlu input URL manual.</p>
         </div>
+      </form>
 
-        <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
-          <button onclick="exportToCSV()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl text-xs flex items-center gap-1.5">
-            <i data-lucide="download" class="w-4 h-4"></i>
-            Download Format Sheet (.CSV)
-          </button>
-          <button onclick="closeModal('modal-sheets-sync')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-medium hover:bg-slate-200">Selesai</button>
+      <!-- 3. Tabel Daftar Transaksi Kas (Edit & Hapus) -->
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-700">Daftar Mutasi Kas Berjalan</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 text-slate-600 font-semibold">
+              <tr>
+                <th class="py-2 px-3">Tanggal & Keterangan</th>
+                <th class="py-2 px-3 text-right">Nominal</th>
+                <th class="py-2 px-3 text-center w-20">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="table-crud-kas-body" class="divide-y divide-slate-100">
+              <!-- Diisi via JS -->
+            </tbody>
+          </table>
         </div>
+      </div>
+
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="closeModal('modal-kelola-kas')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs">Tutup</button>
       </div>
     </div>
   </div>
@@ -626,105 +675,197 @@
       nama: "Kediaman Pak Wo Miswar",
       alamat: "Jl. Cendrawasih No. 14, Jakarta Selatan",
       waktu: "Ahad, 13 Desember 2026 • 10:00 WIB",
-      periode: "November - Desember 2026"
+      periode: "November - Desember 2026",
+      kasSebelumnya: 420000 // Default kas periode Agustus - Oktober (21 x 20rb)
     };
+
+    // State Transaksi Kas Berjalan (CRUD)
+    let kasTransactions = [
+      { id: 101, tanggal: "2026-11-15", tipe: "keluar", keterangan: "Konsumsi pertemuan periode sebelumnya", nominal: 100000 }
+    ];
 
     // Format Rupiah Helper
     function formatRupiah(number) {
       return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
     }
-
-    // Inisialisasi
-    window.onload = function() {
-      lucide.createIcons();
-      populatePesertaSelect();
-      
-      const inputEl = document.getElementById('input-sheets-url');
-      if (googleSheetUrl) {
-        inputEl.value = googleSheetUrl;
-        sinkronisasiDataSheet();
-      } else {
-        renderAll();
-      }
-      applyRoleViews();
-    };
-
-    function updateSheetStatusIndicator(status, text) {
-      const dot = document.getElementById('sheet-status-dot');
-      const label = document.getElementById('sheet-status-text');
-      if (status === 'connected') {
-        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
-        label.innerText = text || "Terkoneksi Sheet";
-      } else if (status === 'loading') {
-        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-spin";
-        label.innerText = text || "Menghubungkan...";
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-slate-400";
-        label.innerText = text || "Lokal (Offline)";
-      }
-    }
-
-    // FETCH DARI GOOGLE APPS SCRIPT (SINKRONISASI DATA)
-    async function sinkronisasiDataSheet() {
-      if (!googleSheetUrl) {
-        showToast("Masukkan URL Google Apps Script di menu 'Google Sheet' terlebih dahulu.");
-        return;
-      }
-
-      const refreshIcon = document.getElementById('icon-refresh-sheet');
-      refreshIcon.classList.add('animate-spin');
-      updateSheetStatusIndicator('loading', 'Sinkronisasi...');
-
-      try {
-        const response = await fetch(googleSheetUrl);
-        const data = await response.json();
-
-        if (data.status === "success") {
-          if (data.participants && data.participants.length > 0) {
-            participants = data.participants;
-          }
+// ... existing code ... -->
           if (data.infoLokasi) {
             infoLokasi = Object.assign(infoLokasi, data.infoLokasi);
+            if (data.infoLokasi.kasSebelumnya !== undefined) {
+              infoLokasi.kasSebelumnya = Number(data.infoLokasi.kasSebelumnya) || 0;
+            }
+          }
+          if (Array.isArray(data.kasTransactions)) {
+            kasTransactions = data.kasTransactions;
           }
           renderAll();
           updateSheetStatusIndicator('connected', 'Google Sheet Aktif');
-          showToast("Data berhasil disinkronkan langsung dari Google Sheet!");
-        } else {
-          showToast("Gagal mengambil data: " + (data.message || "Error"));
-          updateSheetStatusIndicator('disconnected', 'Gagal Koneksi');
-        }
-      } catch (err) {
-        console.error("Sinkronisasi gagal:", err);
-        showToast("Koneksi Google Apps Script bermasalah. Pastikan Web App disetel 'Anyone'.");
-        updateSheetStatusIndicator('disconnected', 'Offline');
-      } finally {
-        refreshIcon.classList.remove('animate-spin');
-      }
-    }
-
-    // KIRIM PERUBAHAN KE GOOGLE APPS SCRIPT
-    async function kirimKeAppsScript(action, payload) {
-      if (!googleSheetUrl) return false;
-      try {
-        await fetch(googleSheetUrl, {
-          method: 'POST',
-          mode: 'no-cors', // standard untuk Google Apps Script Web App
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, pin: verifiedAdminPin, ...payload })
-        });
-        return true;
-      } catch (err) {
-        console.warn("Gagal mengirim ke Sheet:", err);
-        return false;
-      }
-    }
-
+// ... existing code ... -->
     function renderAll() {
       renderTable();
       renderPemenangList();
+      renderKasSection();
       renderStatistics();
       renderLokasi();
       lucide.createIcons();
+    }
+
+    // HITUNG TOTAL KAS (KAS SEBELUMNYA + KAS BERJALAN IURAN + MUTASI KAS)
+    function hitungRingkasanKas() {
+      const kasSebelumnya = Number(infoLokasi.kasSebelumnya) || 0;
+      const kasBerjalanIuran = participants.reduce((acc, curr) => acc + (curr.iuranLunas ? (Number(curr.kas) || 0) : 0), 0);
+      const mutasiLain = kasTransactions.reduce((acc, item) => {
+        const nom = Number(item.nominal) || 0;
+        return item.tipe === 'masuk' ? acc + nom : acc - nom;
+      }, 0);
+      const kasBerjalanTotal = kasBerjalanIuran + mutasiLain;
+      const totalKasAkhir = kasSebelumnya + kasBerjalanTotal;
+      return { kasSebelumnya, kasBerjalanIuran, mutasiLain, kasBerjalanTotal, totalKasAkhir };
+    }
+
+    // RENDER KARTU & TABEL MUTASI KAS (TAMPIL DI ANGGOTA & CRUD ADMIN)
+    function renderKasSection() {
+      const { kasSebelumnya, kasBerjalanIuran, mutasiLain, totalKasAkhir } = hitungRingkasanKas();
+
+      document.getElementById('kas-display-sebelumnya').innerText = formatRupiah(kasSebelumnya);
+      document.getElementById('kas-display-berjalan-iuran').innerText = `+ ${formatRupiah(kasBerjalanIuran)}`;
+      document.getElementById('kas-display-transaksi-lain').innerText = `${mutasiLain >= 0 ? '+' : '-'} ${formatRupiah(Math.abs(mutasiLain))}`;
+      document.getElementById('kas-display-total-akhir').innerText = formatRupiah(totalKasAkhir);
+
+      // Render ringkasan mutasi untuk semua anggota
+      const listContainer = document.getElementById('list-mutasi-kas');
+      if (listContainer) {
+        listContainer.innerHTML = '';
+        if (kasTransactions.length === 0) {
+          listContainer.innerHTML = '<p class="text-[11px] text-slate-400 italic">Belum ada mutasi kas tambahan periode ini.</p>';
+        } else {
+          kasTransactions.forEach(tx => {
+            const isMasuk = tx.tipe === 'masuk';
+            const div = document.createElement('div');
+            div.className = "flex items-center justify-between py-1.5 px-2 rounded-lg bg-slate-50 border border-slate-100";
+            div.innerHTML = `
+              <div class="pr-2">
+                <p class="font-medium text-slate-700">${tx.keterangan}</p>
+                <p class="text-[10px] text-slate-400">${tx.tanggal}</p>
+              </div>
+              <span class="font-bold shrink-0 ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isMasuk ? '+' : '-'} ${formatRupiah(tx.nominal)}
+              </span>
+            `;
+            listContainer.appendChild(div);
+          });
+        }
+      }
+
+      // Render tabel CRUD di modal Admin
+      const crudBody = document.getElementById('table-crud-kas-body');
+      if (crudBody) {
+        crudBody.innerHTML = '';
+        if (kasTransactions.length === 0) {
+          crudBody.innerHTML = '<tr><td colspan="3" class="py-4 text-center text-slate-400 italic">Belum ada transaksi kas berjalan.</td></tr>';
+        } else {
+          kasTransactions.forEach(tx => {
+            const isMasuk = tx.tipe === 'masuk';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td class="py-2 px-3">
+                <p class="font-semibold text-slate-800">${tx.keterangan}</p>
+                <p class="text-[10px] text-slate-400">${tx.tanggal} • ${isMasuk ? 'Pemasukan' : 'Pengeluaran'}</p>
+              </td>
+              <td class="py-2 px-3 text-right font-bold ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isMasuk ? '+' : '-'} ${formatRupiah(tx.nominal)}
+              </td>
+              <td class="py-2 px-3 text-center">
+                <div class="flex items-center justify-center gap-1">
+                  <button type="button" onclick="editTransaksiKas(${tx.id})" class="p-1 text-indigo-600 hover:bg-indigo-50 rounded" title="Edit">
+                    <i data-lucide="edit-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" onclick="hapusTransaksiKas(${tx.id})" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Hapus">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            `;
+            crudBody.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    // CRUD ADMIN: KELOLA KAS
+    function openModalKelolaKas() {
+      document.getElementById('input-kas-sebelumnya').value = Number(infoLokasi.kasSebelumnya) || 0;
+      resetFormKas();
+      renderKasSection();
+      lucide.createIcons();
+      openModal('modal-kelola-kas');
+    }
+
+    function simpanKasSebelumnya() {
+      const val = parseInt(document.getElementById('input-kas-sebelumnya').value) || 0;
+      infoLokasi.kasSebelumnya = val;
+      renderAll();
+      kirimKeAppsScript("updateLokasi", { infoLokasi: infoLokasi });
+      showToast(`Saldo kas periode sebelumnya diperbarui: ${formatRupiah(val)}`);
+    }
+
+    function resetFormKas() {
+      document.getElementById('edit-kas-id').value = '';
+      document.getElementById('form-kas-title').innerText = 'Tambah Transaksi Kas Berjalan';
+      document.getElementById('btn-batal-edit-kas').classList.add('hidden');
+      document.getElementById('btn-simpan-transaksi-kas').innerText = 'Simpan';
+      document.getElementById('input-kas-tipe').value = 'masuk';
+      document.getElementById('input-kas-nominal').value = '';
+      document.getElementById('input-kas-keterangan').value = '';
+      document.getElementById('input-kas-tanggal').value = new Date().toISOString().slice(0, 10);
+    }
+
+    function handleSimpanTransaksiKas(e) {
+      e.preventDefault();
+      const editId = document.getElementById('edit-kas-id').value;
+      const tipe = document.getElementById('input-kas-tipe').value;
+      const nominal = parseInt(document.getElementById('input-kas-nominal').value) || 0;
+      const tanggal = document.getElementById('input-kas-tanggal').value;
+      const keterangan = document.getElementById('input-kas-keterangan').value.trim();
+
+      if (!keterangan || nominal <= 0) return;
+
+      if (editId) {
+        const idx = kasTransactions.findIndex(t => String(t.id) === String(editId));
+        if (idx !== -1) {
+          kasTransactions[idx] = { id: Number(editId), tanggal, tipe, keterangan, nominal };
+          kirimKeAppsScript("updateKasTransaction", { transaction: kasTransactions[idx] });
+          showToast("Transaksi kas berhasil diperbarui!");
+        }
+      } else {
+        const newTx = { id: Date.now(), tanggal, tipe, keterangan, nominal };
+        kasTransactions.unshift(newTx);
+        kirimKeAppsScript("addKasTransaction", { transaction: newTx });
+        showToast("Transaksi kas baru berhasil ditambahkan!");
+      }
+
+      resetFormKas();
+      renderAll();
+    }
+
+    function editTransaksiKas(id) {
+      const tx = kasTransactions.find(t => String(t.id) === String(id));
+      if (!tx) return;
+      document.getElementById('edit-kas-id').value = tx.id;
+      document.getElementById('form-kas-title').innerText = 'Edit Transaksi Kas';
+      document.getElementById('btn-batal-edit-kas').classList.remove('hidden');
+      document.getElementById('btn-simpan-transaksi-kas').innerText = 'Update';
+      document.getElementById('input-kas-tipe').value = tx.tipe;
+      document.getElementById('input-kas-nominal').value = tx.nominal;
+      document.getElementById('input-kas-tanggal').value = tx.tanggal;
+      document.getElementById('input-kas-keterangan').value = tx.keterangan;
+    }
+
+    function hapusTransaksiKas(id) {
+      kasTransactions = kasTransactions.filter(t => String(t.id) !== String(id));
+      kirimKeAppsScript("deleteKasTransaction", { id: id });
+      showToast("Transaksi kas dihapus.");
+      renderAll();
     }
 
     // RENDER TABEL PESERTA
@@ -855,13 +996,14 @@
       const sudahDapat = participants.filter(p => p.dapat).length;
       const sisaBelum = totalPeserta - sudahDapat;
 
-      const totalKas = participants.reduce((acc, curr) => acc + (curr.iuranLunas ? curr.kas : 0), 0);
+      const { kasSebelumnya, kasBerjalanTotal, totalKasAkhir } = hitungRingkasanKas();
       const totalTabungan = participants.reduce((acc, curr) => acc + curr.tabungan, 0);
 
       document.getElementById('stat-total-peserta').innerText = totalPeserta;
       document.getElementById('stat-sudah-dapat').innerHTML = `${sudahDapat} <span class="text-sm font-normal text-slate-400">/ ${totalPeserta}</span>`;
       document.getElementById('stat-sisa-dapat').innerText = `${sisaBelum} Belum Dapat`;
-      document.getElementById('stat-total-kas').innerText = formatRupiah(totalKas);
+      document.getElementById('stat-total-kas').innerText = formatRupiah(totalKasAkhir);
+      document.getElementById('stat-kas-rincian').innerText = `Lalu ${formatRupiah(kasSebelumnya)} + Berjalan ${formatRupiah(kasBerjalanTotal)}`;
       document.getElementById('stat-total-tabungan').innerText = formatRupiah(totalTabungan);
     }
 
