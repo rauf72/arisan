@@ -507,6 +507,79 @@
 
   <!-- MODAL EDIT LOKASI & TUAN RUMAH (ADMIN) -->
   <div id="modal-lokasi" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-slate-900 text-base">Atur Lokasi & Jadwal Arisan</h3>
+        <button onclick="closeModal('modal-lokasi')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tuan Rumah / Lokasi</label>
+          <input type="text" id="edit-lokasi-nama" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" value="Kediaman Pak Wo Miswar">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Alamat Lengkap</label>
+          <textarea id="edit-lokasi-alamat" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">Jl. Cendrawasih No. 14, Jakarta Selatan</textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Hari, Tanggal & Waktu</label>
+          <input type="text" id="edit-lokasi-waktu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" value="Ahad, 13 Desember 2026 • 10:00 WIB">
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+        <button onclick="closeModal('modal-lokasi')" class="px-4 py-2 border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 text-xs">Batal</button>
+        <button onclick="simpanLokasiBaru()" class="px-5 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs hover:bg-emerald-700">Perbarui Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INTEGRASI GOOGLE SHEETS & PETUNJUK -->
+  <div id="modal-sheets-sync" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <div class="p-2 bg-emerald-100 text-emerald-800 rounded-xl">
+            <i data-lucide="sheet" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-slate-900 text-base">Integrasi Google Sheet sebagai Database</h3>
+            <p class="text-xs text-slate-500">Panduan Arsitektur & Sinkronisasi Cloud Spreadsheet</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-sheets-sync')" class="text-slate-400 hover:text-slate-600">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="text-xs sm:text-sm text-slate-700 space-y-3.5 leading-relaxed">
+        <div class="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
+          <p class="font-semibold text-emerald-900">Struktur Tab di Google Sheet:</p>
+          <p class="text-xs text-emerald-800 mt-1 font-mono">1. Data_Peserta | 2. Info_Jadwal | 3. Riwayat_Kas</p>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-800 text-xs mb-1">URL Google Apps Script Web App (Aktif)</label>
+          <div class="flex gap-2">
+            <input type="text" id="input-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            <button onclick="simpanConfigSheets()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">Hubungkan</button>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+          <button onclick="exportToCSV()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download Format Sheet (.CSV)
+          </button>
+          <button onclick="closeModal('modal-sheets-sync')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-medium hover:bg-slate-200">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL KELOLA KAS KELUARGA (CRUD ADMIN) -->
   <div id="modal-kelola-kas" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-100 overflow-hidden p-6 space-y-4 max-h-[90vh] overflow-y-auto custom-scrollbar">
@@ -631,7 +704,7 @@
     // ✅ = Sudah dapat: Wo Asih (1), Ka Tiara (19), Anis (25)
     const DEFAULT_PESERTA = [
       { id: 1, nama: "Wo Asih", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
-      { id: 2, nama: "Ka Reza", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 2, nama: "Ka Dian", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
       { id: 3, nama: "Wo Asih (mitra)", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 0, tabungan: 0 },
       { id: 4, nama: "Ka Syifa", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
       { id: 5, nama: "Wo Ami", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
@@ -685,6 +758,81 @@
     ];
 
     // Format Rupiah Helper
+    function formatRupiah(number) {
+      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    }
+
+    // Inisialisasi
+    window.onload = function() {
+      lucide.createIcons();
+      populatePesertaSelect();
+      
+      const inputEl = document.getElementById('input-sheets-url');
+      if (googleSheetUrl) {
+        inputEl.value = googleSheetUrl;
+        sinkronisasiDataSheet();
+      } else {
+        renderAll();
+      }
+      applyRoleViews();
+    };
+
+    function updateSheetStatusIndicator(status, text) {
+      const dot = document.getElementById('sheet-status-dot');
+      const label = document.getElementById('sheet-status-text');
+      if (status === 'connected') {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        label.innerText = text || "Terkoneksi Sheet";
+      } else if (status === 'loading') {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-spin";
+        label.innerText = text || "Menghubungkan...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        label.innerText = text || "Lokal (Offline)";
+      }
+    }
+
+    // FETCH DARI GOOGLE APPS SCRIPT (SINKRONISASI DATA)
+    async function sinkronisasiDataSheet() {
+      if (!googleSheetUrl) {
+        showToast("Masukkan URL Google Apps Script di menu 'Google Sheet' terlebih dahulu.");
+        return;
+      }
+
+      const refreshIcon = document.getElementById('icon-refresh-sheet');
+      refreshIcon.classList.add('animate-spin');
+      updateSheetStatusIndicator('loading', 'Sinkronisasi...');
+
+      try {
+        const response = await fetch(googleSheetUrl, { method: 'GET', redirect: 'follow' });
+        const data = await response.json();
+
+        if (data.status === "success") {
+          if (data.participants && data.participants.length > 0) {
+            participants = data.participants;
+          }
+          if (data.infoLokasi) {
+            infoLokasi = Object.assign(infoLokasi, data.infoLokasi);
+          }
+          if (Array.isArray(data.kasTransactions)) {
+            kasTransactions = data.kasTransactions;
+          }
+          renderAll();
+          updateSheetStatusIndicator('connected', 'Google Sheet Aktif');
+          showToast("Data berhasil disinkronkan langsung dari Google Sheet!");
+        } else {
+          showToast("Gagal mengambil data: " + (data.message || "Error"));
+          updateSheetStatusIndicator('disconnected', 'Gagal Koneksi');
+        }
+      } catch (err) {
+        console.error("Sinkronisasi gagal:", err);
+        showToast("Koneksi Google Apps Script bermasalah. Pastikan Web App disetel 'Anyone'.");
+        updateSheetStatusIndicator('disconnected', 'Offline');
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
     // KIRIM PERUBAHAN KE GOOGLE APPS SCRIPT (DENGAN PIN ADMIN TERVERIFIKASI)
     async function kirimKeAppsScript(action, payload) {
       if (!googleSheetUrl) return false;
