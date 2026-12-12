@@ -513,6 +513,27 @@
             <li>Klik <strong>Deploy > New Deployment</strong>, pilih tipe <em>Web App</em>:
               <ul class="list-disc pl-4 mt-1 space-y-0.5 text-[11px] text-slate-500">
                 <li>Execute as: <strong>Me (email Anda)</strong></li>
+                <li>Who has access: <strong>Anyone (Siapa saja)</strong></li>
+              </ul>
+            </li>
+            <li>Salin Web App URL (akhiran <code>/exec</code>) dan tempel ke kolom di bawah:</li>
+          </ol>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-800 text-xs mb-1">URL Google Apps Script Web App (Aktif)</label>
+          <div class="flex gap-2">
+            <input type="text" id="input-sheets-url" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+            <button onclick="simpanConfigSheets()" class="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-semibold hover:bg-emerald-700">Hubungkan</button>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Tip Vercel: Setelah Anda pasang URL ini di file kode sebelum push ke GitHub, semua anggota keluarga yang membuka web langsung otomatis terhubung ke Sheet tanpa perlu input URL manual.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 flex justify-between items-center">
+          <button onclick="exportToCSV()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white font-medium rounded-xl text-xs flex items-center gap-1.5">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Download Format Sheet (.CSV)
+          </button>
           <button onclick="closeModal('modal-sheets-sync')" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-medium hover:bg-slate-200">Selesai</button>
         </div>
       </div>
@@ -617,6 +638,61 @@
         renderAll();
       }
       applyRoleViews();
+    };
+
+    function updateSheetStatusIndicator(status, text) {
+      const dot = document.getElementById('sheet-status-dot');
+      const label = document.getElementById('sheet-status-text');
+      if (status === 'connected') {
+        dot.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+        label.innerText = text || "Terkoneksi Sheet";
+      } else if (status === 'loading') {
+        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-spin";
+        label.innerText = text || "Menghubungkan...";
+      } else {
+        dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        label.innerText = text || "Lokal (Offline)";
+      }
+    }
+
+    // FETCH DARI GOOGLE APPS SCRIPT (SINKRONISASI DATA)
+    async function sinkronisasiDataSheet() {
+      if (!googleSheetUrl) {
+        showToast("Masukkan URL Google Apps Script di menu 'Google Sheet' terlebih dahulu.");
+        return;
+      }
+
+      const refreshIcon = document.getElementById('icon-refresh-sheet');
+      refreshIcon.classList.add('animate-spin');
+      updateSheetStatusIndicator('loading', 'Sinkronisasi...');
+
+      try {
+        const response = await fetch(googleSheetUrl);
+        const data = await response.json();
+
+        if (data.status === "success") {
+          if (data.participants && data.participants.length > 0) {
+            participants = data.participants;
+          }
+          if (data.infoLokasi) {
+            infoLokasi = Object.assign(infoLokasi, data.infoLokasi);
+          }
+          renderAll();
+          updateSheetStatusIndicator('connected', 'Google Sheet Aktif');
+          showToast("Data berhasil disinkronkan langsung dari Google Sheet!");
+        } else {
+          showToast("Gagal mengambil data: " + (data.message || "Error"));
+          updateSheetStatusIndicator('disconnected', 'Gagal Koneksi');
+        }
+      } catch (err) {
+        console.error("Sinkronisasi gagal:", err);
+        showToast("Koneksi Google Apps Script bermasalah. Pastikan Web App disetel 'Anyone'.");
+        updateSheetStatusIndicator('disconnected', 'Offline');
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
     // KIRIM PERUBAHAN KE GOOGLE APPS SCRIPT
     async function kirimKeAppsScript(action, payload) {
       if (!googleSheetUrl) return false;
@@ -633,6 +709,161 @@
         return false;
       }
     }
+
+    function renderAll() {
+      renderTable();
+      renderPemenangList();
+      renderStatistics();
+      renderLokasi();
+      lucide.createIcons();
+    }
+
+    // RENDER TABEL PESERTA
+    function renderTable() {
+      const tbody = document.getElementById('table-participants-body');
+      const searchVal = document.getElementById('input-search').value.toLowerCase();
+      const filterStatus = document.getElementById('filter-status').value;
+
+      tbody.innerHTML = '';
+
+      let filtered = participants.filter(item => {
+        const matchSearch = item.nama.toLowerCase().includes(searchVal);
+        let matchStatus = true;
+        if (filterStatus === 'dapat') matchStatus = item.dapat === true;
+        if (filterStatus === 'belum') matchStatus = item.dapat === false;
+        if (filterStatus === 'lunas') matchStatus = item.iuranLunas === true;
+        return matchSearch && matchStatus;
+      });
+
+      document.getElementById('label-table-count').innerText = `Menampilkan ${filtered.length} dari ${participants.length} peserta`;
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-8 text-slate-400">
+              <i data-lucide="user-x" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+              Tidak ada peserta yang cocok dengan filter atau kata kunci.
+            </td>
+          </tr>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      filtered.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.className = "hover:bg-slate-50/80 transition-colors border-b border-slate-100";
+
+        // Badge Status Dapat
+        const statusBadge = p.dapat 
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+               <i data-lucide="check" class="w-3 h-3 text-emerald-700"></i> Sudah Dapat (${p.periodeDapat || 'Agust-Okt'})
+             </span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+               Belum Dapat
+             </span>`;
+
+        // Badge Status Iuran Periode
+        const iuranInfo = p.iuranLunas 
+          ? `<div class="text-right">
+              <span class="text-emerald-700 font-semibold text-xs">Lunas (${formatRupiah(p.iuran + p.kas)})</span>
+              <p class="text-[10px] text-slate-400">Arisan + Kas</p>
+            </div>`
+          : `<div class="text-right">
+              <span class="text-rose-600 font-semibold text-xs">Belum Bayar</span>
+              <p class="text-[10px] text-slate-400">Rp 0</p>
+            </div>`;
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-3.5 text-center font-semibold text-slate-400 text-xs">${p.id}</td>
+          <td class="py-3.5 px-4 font-semibold text-slate-800 flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold shrink-0">
+              ${p.nama.charAt(0)}
+            </div>
+            <span>${p.nama}</span>
+            ${p.dapat ? '<span title="Sudah dapat arisan" class="text-emerald-600 font-bold">✅</span>' : ''}
+          </td>
+          <td class="py-3.5 px-3 text-center">${statusBadge}</td>
+          <td class="py-3.5 px-3">${iuranInfo}</td>
+          <td class="py-3.5 px-3 text-right">
+            <span class="font-bold text-amber-700 text-xs sm:text-sm">${formatRupiah(p.tabungan)}</span>
+            <p class="text-[10px] text-slate-400">Saldo Tabungan</p>
+          </td>
+          <td class="py-3.5 px-3 text-center admin-only">
+            <div class="flex items-center justify-center gap-1">
+              <button onclick="editPesertaDirect(${p.id})" class="p-1.5 hover:bg-emerald-50 text-emerald-700 rounded-lg transition" title="Input Kas / Tabungan">
+                <i data-lucide="edit" class="w-4 h-4"></i>
+              </button>
+              <button onclick="toggleStatusDapat(${p.id})" class="p-1.5 hover:bg-slate-100 text-slate-600 rounded-lg transition" title="Ganti status dapat">
+                <i data-lucide="${p.dapat ? 'undo-2' : 'award'}" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      applyRoleViews();
+      lucide.createIcons();
+    }
+
+    // RENDER LIST PEMENANG
+    function renderPemenangList() {
+      const container = document.getElementById('list-pemenang');
+      const sudahDapatList = participants.filter(p => p.dapat);
+
+      document.getElementById('badge-pemenang-count').innerText = `${sudahDapatList.length} Orang`;
+      container.innerHTML = '';
+
+      if (sudahDapatList.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic py-2">Belum ada pemenang yang diundi.</p>';
+        return;
+      }
+
+      sudahDapatList.forEach((p, idx) => {
+        const item = document.createElement('div');
+        item.className = "flex items-center justify-between py-2 text-xs";
+        item.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-[10px]">
+              ${idx + 1}
+            </div>
+            <div>
+              <p class="font-bold text-slate-800 text-xs">${p.nama}</p>
+              <p class="text-[10px] text-slate-500">${p.periodeDapat || 'Agustus - Oktober'}</p>
+            </div>
+          </div>
+          <span class="text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-100">
+            Dapat Rp 2.500.000
+          </span>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // STATISTIK METRICS
+    function renderStatistics() {
+      const totalPeserta = participants.length;
+      const sudahDapat = participants.filter(p => p.dapat).length;
+      const sisaBelum = totalPeserta - sudahDapat;
+
+      const totalKas = participants.reduce((acc, curr) => acc + (curr.iuranLunas ? curr.kas : 0), 0) + 1000000; // saldo kas sebelumnya
+      const totalTabungan = participants.reduce((acc, curr) => acc + curr.tabungan, 0);
+
+      document.getElementById('stat-total-peserta').innerText = totalPeserta;
+      document.getElementById('stat-sudah-dapat').innerHTML = `${sudahDapat} <span class="text-sm font-normal text-slate-400">/ ${totalPeserta}</span>`;
+      document.getElementById('stat-sisa-dapat').innerText = `${sisaBelum} Belum Dapat`;
+      document.getElementById('stat-total-kas').innerText = formatRupiah(totalKas);
+      document.getElementById('stat-total-tabungan').innerText = formatRupiah(totalTabungan);
+    }
+
+    // RENDER LOKASI
+    function renderLokasi() {
+      document.getElementById('display-periode').innerText = infoLokasi.periode;
+      document.getElementById('display-lokasi-nama').innerText = infoLokasi.nama;
+      document.getElementById('display-lokasi-alamat').innerText = infoLokasi.alamat;
+      document.getElementById('display-lokasi-waktu').innerText = `🗓️ ${infoLokasi.waktu}`;
+    }
+
     // SWITCH VIEW ROLE (ADMIN VS PESERTA)
     function switchView(role) {
       if (role === 'admin' && !isAdminAuthenticated) {
