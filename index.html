@@ -685,22 +685,23 @@
     ];
 
     // Format Rupiah Helper
-    function formatRupiah(number) {
-      return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(number);
+    // KIRIM PERUBAHAN KE GOOGLE APPS SCRIPT (DENGAN PIN ADMIN TERVERIFIKASI)
+    async function kirimKeAppsScript(action, payload) {
+      if (!googleSheetUrl) return false;
+      try {
+        await fetch(googleSheetUrl, {
+          method: 'POST',
+          mode: 'no-cors', // standard untuk Google Apps Script Web App
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, pin: verifiedAdminPin, ...payload })
+        });
+        return true;
+      } catch (err) {
+        console.warn("Gagal mengirim ke Sheet:", err);
+        return false;
+      }
     }
-// ... existing code ... -->
-          if (data.infoLokasi) {
-            infoLokasi = Object.assign(infoLokasi, data.infoLokasi);
-            if (data.infoLokasi.kasSebelumnya !== undefined) {
-              infoLokasi.kasSebelumnya = Number(data.infoLokasi.kasSebelumnya) || 0;
-            }
-          }
-          if (Array.isArray(data.kasTransactions)) {
-            kasTransactions = data.kasTransactions;
-          }
-          renderAll();
-          updateSheetStatusIndicator('connected', 'Google Sheet Aktif');
-// ... existing code ... -->
+
     function renderAll() {
       renderTable();
       renderPemenangList();
