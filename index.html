@@ -118,7 +118,7 @@
           <div>
             <span class="text-xs font-semibold uppercase tracking-wider text-teal-700">Total Tarikan Dapat (Est.)</span>
             <h4 class="text-base font-bold text-slate-800" id="display-total-dapat">Rp 2.500.000 / Nama</h4>
-            <p class="text-xs text-slate-600">Iuran Rp 100k + Kas Rp 20k + Tabungan Sukarela</p>
+            <p class="text-xs text-slate-600">Arisan Rp 200k • Kas Rp 20k (Sukarela) • Tabungan Opsional</p>
           </div>
         </div>
 
@@ -301,8 +301,16 @@
             <div class="p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs flex items-start gap-2.5">
               <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
               <div>
-                <strong class="text-slate-800">Tabungan Sukarela / Wajib:</strong>
-                <p>Setiap anggota dapat menitipkan tabungan bebas (contoh: Rp 50.000, Rp 100.000 atau lebih) saat transfer arisan bulanan.</p>
+                <strong class="text-slate-800">Uang Kas Sukarela (Rp 20.000):</strong>
+                <p>Di luar setoran wajib arisan <strong>Rp 200.000</strong>, peserta dapat menyertakan uang kas sebesar <strong>Rp 20.000</strong> (tidak wajib bagi semua anggota) untuk keperluan konsumsi & sosial keluarga.</p>
+              </div>
+            </div>
+
+            <div class="p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs flex items-start gap-2.5">
+              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+              <div>
+                <strong class="text-slate-800">Tabungan Pribadi (Opsional):</strong>
+                <p>Anggota keluarga juga dapat menitipkan tabungan sukarela kapan saja dan dicatat transparan di Google Sheet.</p>
               </div>
             </div>
 
@@ -310,15 +318,7 @@
               <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
               <div>
                 <strong class="text-slate-800">Pencairan Fleksibel:</strong>
-                <p>Akumulasi tabungan dicatat transparan di Google Sheet dan dapat diambil saat Idul Fitri, keperluan mendesak, atau tutup putaran arisan.</p>
-              </div>
-            </div>
-
-            <div class="p-2.5 bg-white rounded-xl border border-amber-100 shadow-xs flex items-start gap-2.5">
-              <i data-lucide="check-circle" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
-              <div>
-                <strong class="text-slate-800">Uang Kas (Rp 20.000):</strong>
-                <p>Digunakan untuk konsumsi tuan rumah, sumbangan duka cita, atau kegiatan sosial keluarga Martum-Djalinar.</p>
+                <p>Akumulasi tabungan pribadi dapat diambil sewaktu-waktu saat ada keperluan atau pada akhir putaran arisan.</p>
               </div>
             </div>
           </div>
@@ -420,23 +420,32 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Iuran Arisan (Rp)</label>
-            <input type="number" id="form-input-arisan" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="100000" required>
+            <input type="number" id="form-input-arisan" step="10000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="200000" required>
+            <p class="text-[10px] text-slate-400 mt-0.5">Setoran arisan penuh Rp 200.000</p>
           </div>
           <div>
-            <label class="block font-semibold text-slate-700 mb-1">Uang Kas (Rp)</label>
+            <label class="block font-semibold text-slate-700 mb-1">Uang Kas Sukarela (Rp)</label>
             <input type="number" id="form-input-kas" step="5000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="20000" required>
+            <p class="text-[10px] text-slate-400 mt-0.5">Rp 20.000 (isi 0 jika tidak bayar kas)</p>
           </div>
         </div>
 
         <div>
-          <label class="block font-semibold text-slate-700 mb-1">Tambah Tabungan Sukarela (Rp)</label>
-          <input type="number" id="form-input-tabungan" step="10000" placeholder="Contoh: 100000" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="50000">
-          <p class="text-[11px] text-slate-500 mt-1">Uang ini akan dijumlahkan langsung ke total tabungan peserta.</p>
+          <label class="block font-semibold text-slate-700 mb-1">Tambah Tabungan Pribadi (Rp)</label>
+          <input type="number" id="form-input-tabungan" step="10000" placeholder="Contoh: 50000 atau 0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="0">
+          <p class="text-[11px] text-slate-500 mt-1">Opsional. Biarkan <strong>0</strong> jika peserta tidak menitipkan tabungan.</p>
+        </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tabungan Sukarela (Rp)</label>
+          <input type="number" id="form-input-tabungan" step="10000" placeholder="Contoh: 20000 atau 0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none" value="20000">
+          <p class="text-[11px] text-slate-500 mt-1">Sukarela (misal Rp 20.000). Isi <strong>0</strong> jika tidak menitipkan tabungan periode ini.</p>
         </div>
 
         <div class="flex items-center gap-2 pt-1">
           <input type="checkbox" id="form-input-status-bayar" checked class="w-4 h-4 text-emerald-600 rounded focus:ring-emerald-500">
-          <label for="form-input-status-bayar" class="text-xs font-semibold text-slate-700">Tandai Iuran Periode Ini LUNAS</label>
+          <label for="form-input-status-bayar" class="text-xs font-semibold text-slate-700">Tandai Iuran Arisan Periode Ini LUNAS</label>
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
@@ -569,34 +578,34 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // DATA DEFAULT 25 PESERTA (Sesuai List yang Diberikan Pengguna)
+    // DATA DEFAULT 25 PESERTA (Arisan Rp 200.000 penuh, Kas Rp 20.000 Sukarela, Tabungan Rp 0)
     // ✅ = Sudah dapat: Wo Asih (1), Ka Tiara (19), Anis (25)
     const DEFAULT_PESERTA = [
-      { id: 1, nama: "Wo Asih", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 250000 },
-      { id: 2, nama: "Ka Reza", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 150000 },
-      { id: 3, nama: "Wo Asih (mitra)", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 4, nama: "Ka Syifa", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 200000 },
-      { id: 5, nama: "Wo Ami", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 6, nama: "Pak Wo Miswar", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 300000 },
-      { id: 7, nama: "Da Ikal", dapat: false, periodeDapat: null, iuranLunas: false, iuran: 0, kas: 0, tabungan: 50000 },
-      { id: 8, nama: "Da Iqbal", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 9, nama: "Da Kemal", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 80000 },
-      { id: 10, nama: "Tante Sesmi", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 120000 },
-      { id: 11, nama: "Om alim", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 12, nama: "Farid", dapat: false, periodeDapat: null, iuranLunas: false, iuran: 0, kas: 0, tabungan: 50000 },
-      { id: 13, nama: "Ka Dimas", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 14, nama: "Tante Cica", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 150000 },
-      { id: 15, lang: "id", nama: "Ka Hanin", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 70000 },
-      { id: 16, nama: "Halimah", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 60000 },
-      { id: 17, nama: "Ka Afis", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 18, nama: "Tante Tati", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 19, nama: "Ka Tiara", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 200000 },
-      { id: 20, nama: "Ka Puti", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 21, nama: "Tante Ika", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 22, nama: "Bang Kelvin", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 150000 },
-      { id: 23, nama: "Ayah Rauf", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 24, nama: "Bunda Eva", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 100000 },
-      { id: 25, nama: "Anis", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 100000, kas: 20000, tabungan: 120000 }
+      { id: 1, nama: "Wo Asih", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 2, nama: "Ka Reza", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 3, nama: "Wo Asih (mitra)", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 0, tabungan: 0 },
+      { id: 4, nama: "Ka Syifa", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 5, nama: "Wo Ami", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 6, nama: "Pak Wo Miswar", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 7, nama: "Da Ikal", dapat: false, periodeDapat: null, iuranLunas: false, iuran: 0, kas: 0, tabungan: 0 },
+      { id: 8, nama: "Da Iqbal", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 9, nama: "Da Kemal", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 0, tabungan: 0 },
+      { id: 10, nama: "Tante Sesmi", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 11, nama: "Om alim", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 12, nama: "Farid", dapat: false, periodeDapat: null, iuranLunas: false, iuran: 0, kas: 0, tabungan: 0 },
+      { id: 13, nama: "Ka Dimas", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 14, nama: "Tante Cica", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 15, nama: "Ka Hanin", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 0, tabungan: 0 },
+      { id: 16, nama: "Halimah", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 17, nama: "Ka Afis", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 18, nama: "Tante Tati", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 19, nama: "Ka Tiara", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 20, nama: "Ka Puti", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 21, nama: "Tante Ika", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 0, tabungan: 0 },
+      { id: 22, nama: "Bang Kelvin", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 23, nama: "Ayah Rauf", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 24, nama: "Bunda Eva", dapat: false, periodeDapat: null, iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 },
+      { id: 25, nama: "Anis", dapat: true, periodeDapat: "Agustus - Oktober", iuranLunas: true, iuran: 200000, kas: 20000, tabungan: 0 }
     ];
 
     // TIPS HOSTING VERCEL:
@@ -767,7 +776,7 @@
         const iuranInfo = p.iuranLunas 
           ? `<div class="text-right">
               <span class="text-emerald-700 font-semibold text-xs">Lunas (${formatRupiah(p.iuran + p.kas)})</span>
-              <p class="text-[10px] text-slate-400">Arisan + Kas</p>
+              <p class="text-[10px] text-slate-400">Arisan ${formatRupiah(p.iuran)}${p.kas > 0 ? ' + Kas ' + formatRupiah(p.kas) : ' (Tanpa Kas)'}</p>
             </div>`
           : `<div class="text-right">
               <span class="text-rose-600 font-semibold text-xs">Belum Bayar</span>
@@ -846,7 +855,7 @@
       const sudahDapat = participants.filter(p => p.dapat).length;
       const sisaBelum = totalPeserta - sudahDapat;
 
-      const totalKas = participants.reduce((acc, curr) => acc + (curr.iuranLunas ? curr.kas : 0), 0) + 1000000; // saldo kas sebelumnya
+      const totalKas = participants.reduce((acc, curr) => acc + (curr.iuranLunas ? curr.kas : 0), 0);
       const totalTabungan = participants.reduce((acc, curr) => acc + curr.tabungan, 0);
 
       document.getElementById('stat-total-peserta').innerText = totalPeserta;
@@ -986,7 +995,9 @@
       document.getElementById('form-select-peserta').value = id;
       const peserta = participants.find(p => p.id === id);
       if (peserta) {
-        document.getElementById('form-input-tabungan').value = 50000;
+        document.getElementById('form-input-arisan').value = peserta.iuran || 200000;
+        document.getElementById('form-input-kas').value = peserta.kas !== undefined ? peserta.kas : 20000;
+        document.getElementById('form-input-tabungan').value = 0;
         document.getElementById('form-input-status-bayar').checked = peserta.iuranLunas;
       }
       openModal('modal-setoran');
@@ -996,19 +1007,25 @@
     function handleSimpanSetoran(e) {
       e.preventDefault();
       const id = parseInt(document.getElementById('form-select-peserta').value);
+      const arisanBayar = parseInt(document.getElementById('form-input-arisan').value) || 0;
+      const kasBayar = parseInt(document.getElementById('form-input-kas').value) || 0;
       const tabunganTambah = parseInt(document.getElementById('form-input-tabungan').value) || 0;
       const statusLunas = document.getElementById('form-input-status-bayar').checked;
 
       const peserta = participants.find(p => p.id === id);
       if (peserta) {
         peserta.iuranLunas = statusLunas;
+        peserta.iuran = statusLunas ? arisanBayar : 0;
+        peserta.kas = statusLunas ? kasBayar : 0;
         peserta.tabungan += tabunganTambah;
-        showToast(`Berhasil update ${peserta.nama}! Tabungan bertambah ${formatRupiah(tabunganTambah)}.`);
+        showToast(`Berhasil update ${peserta.nama}! Saldo tabungan +${formatRupiah(tabunganTambah)}.`);
         
         // Kirim ke Google Apps Script di background
         kirimKeAppsScript("updateSetoran", {
           id: id,
           iuranLunas: statusLunas,
+          iuran: peserta.iuran,
+          kas: peserta.kas,
           tambahTabungan: tabunganTambah
         });
       }
